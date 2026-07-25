@@ -2,7 +2,7 @@ import type { Model, ObjectId } from "mongoose"
 
 import { InjectModel } from "@nestjs/mongoose"
 import { Injectable } from "@nestjs/common"
-import { User } from "src/models/user.model.js"
+import { User } from "src/models/user.model"
 import DBRepo from "./db.repo"
 
 @Injectable()

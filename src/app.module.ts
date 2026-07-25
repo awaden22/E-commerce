@@ -1,3 +1,4 @@
+import { sharedModule } from 'src/common/module/shared.module';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -7,14 +8,28 @@ import { OrderModule } from './module/order/order.module';
 import { UserModule } from './module/user/user.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
-import { User } from './models/user.model';
+
+import { JwtModule } from '@nestjs/jwt';
+import { S3BuketService } from './common/service/s3.service';
+
+import { SubCategoryModule } from './module/sub-category/sub-category.module';
+import { BrandModule } from './module/brand/brand.module';
+import { CategoryModule } from './module/category/category.module';
+import { ProductModule } from './module/product/product.module';
+import { CartModule } from './cart/cart.module';
+
 
 
 
 @Module({
-  imports: [AuthModule, OrderModule, UserModule, ConfigModule.forRoot({
-    envFilePath: ['.env.dev']
+  imports: [ ConfigModule.forRoot({
+    envFilePath: '.env.dev',
+    isGlobal:true
+    
 
+  }),
+  JwtModule.register({
+      global: true,
   }),
  MongooseModule.forRootAsync({
   imports: [ConfigModule],
@@ -31,10 +46,11 @@ import { User } from './models/user.model';
   },
   }),
   inject: [ConfigService],
-})
+}),
+sharedModule,AuthModule, OrderModule, UserModule, CategoryModule, SubCategoryModule, BrandModule, ProductModule, CartModule
 ],
 exports:[],
   controllers: [AppController],
-  providers: [AppService,User],
+  providers: [AppService,S3BuketService],
 })
 export class AppModule { }

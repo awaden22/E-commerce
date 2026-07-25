@@ -1,11 +1,13 @@
 
 import { MongooseModule, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { HydratedDocument, Types } from "mongoose";
+import { HydratedDocument } from "mongoose";
 import {
   GenderEnum,
   ProivderEnum,
   RoleEnum,
 } from "src/common/enum/user.enums";
+import { SecurityModule } from "src/common/security/security.module";
+import { SecurityService } from "src/common/security/security.service";
 
 export type IHUser = HydratedDocument<User>;
 
@@ -78,16 +80,16 @@ export class User {
   })
   phone!: string;
 
-  @Prop({
-    type: [
-      {
-        type: Types.ObjectId,
-        ref: "User",
-      },
-    ],
-    default: [],
-  })
-  friends!: Types.ObjectId[];
+  // @Prop({
+  //   type: [
+  //     {
+  //       type: Types.ObjectId,
+  //       ref: "User",
+  //     },
+  //   ],
+  //   default: [],
+  // })
+  // friends!: Types.ObjectId[];
 
   @Prop({
     type: Number,
@@ -109,7 +111,16 @@ export class User {
 
 export const userSchema = SchemaFactory.createForClass(User);
 
-userSchema.pre("save",  function (
+
+const userModel = MongooseModule.forFeatureAsync([
+  {
+    name: User.name,
+     imports: [SecurityModule],
+    inject: [SecurityService],
+   useFactory(securityService:SecurityService){
+
+
+userSchema.pre("save",  async function (
   this: IHUser & { wasNew: boolean }
 ) {
   console.log("pre save one");
@@ -117,19 +128,19 @@ userSchema.pre("save",  function (
 
   this.wasNew = this.isNew;
 
-  // if (this.isModified("password")) {
-  //   this.password = await hashOperation({
-  //     plainText: this.password,
-  //   });
-  // }
+  if (this.isModified("password")) {
+    this.password = await securityService.hashOperation({
+      plainText: this.password,
+    });
+  }
 
-  // if (this.phone && this.isModified("phone")) {
-  //   const phoneEncrypted = encryptValue({
-  //     value: this.phone,
-  //   });
+  if (this.phone && this.isModified("phone")) {
+    const phoneEncrypted = securityService.encrptionData({
+      data: this.phone,
+    });
 
-  //   this.phone = phoneEncrypted;
-  // }
+    this.phone = phoneEncrypted;
+  }
 });
 
 userSchema.post("save",  function (
@@ -156,11 +167,12 @@ userSchema.pre(["find", "findOne"], function () {
   });
 });
 
-const userModel = MongooseModule.forFeature([
-  {
-    name: User.name,
-    schema: userSchema,
+    return userSchema
+   },
+   
+   
   },
+
 ]);
 
 export default userModel;
