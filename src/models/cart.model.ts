@@ -2,81 +2,87 @@ import { MongooseModule, Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 
 import mongoose, { HydratedDocument } from "mongoose";
 import { User } from "./user.model";
-
-
-
-
+import { Product } from "./Product.model";
 
 
 @Schema({
-    timestamps: true,
-    toJSON: {
-        virtuals: true,
-    },
-    toObject: {
-        virtuals: true,
-    },
-    strictQuery: true,
+    _id: false
 })
-export class Category {
+
+
+export class CartItem {
     @Prop({
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: Product.name,
         required: true,
-        unique: true,
     })
-    name!: string;
+    product!: mongoose.Types.ObjectId;
 
     @Prop({
-          type: String,
+        type: Number,
         required: true,
-        unique: true,
+        min: 1,
+        default: 1
+
     })
-    slug!: string;
-    
-@Prop({
-    type: Boolean,
-    default: true,
+    quantity!: number;
+
+
+    @Prop({
+        type: Number,
+        required: true,
+        min: 0,
+    })
+    pricePerUnit!: number;
+
+    @Prop({
+        type: Number,
+        required: true,
+        min: 0,
+    })
+    subTotal!: number;
+
+}
+
+@Schema({
+
+    timestamps: true
 })
-isActive!: boolean;
 
-    @Prop({
-        type: String,
-        required: true,
-    })
-    image!: string;
-
+export class Cart {
     @Prop({
         type: mongoose.Schema.Types.ObjectId,
         ref: User.name,
         required: true,
+        unique:true
     })
-    createdBy!: mongoose.Types.ObjectId;
+    user!: mongoose.Types.ObjectId;
+
+    @Prop({
+        type: [CartItem],
+        default: []
+
+    })
+    items!: CartItem[];
+
+
+    @Prop({
+        type: Number,
+        default: 0,
+        min: 0,
+    })
+    totalPrice!: number;
+
+
+
 }
 
-const categorySchema = SchemaFactory.createForClass(Category);
-export type CategoryDocument = HydratedDocument<Category>
+const cartSchema = SchemaFactory.createForClass(Cart);
+export type CartDocument = HydratedDocument<Cart>
 
-export const CategoryModel = MongooseModule.forFeature([
+export const CartModel = MongooseModule.forFeature([
     {
-        name: Category.name,
-        schema: categorySchema,
+        name: Cart.name,
+        schema: cartSchema,
     },
 ]);
-categorySchema.post("findOneAndUpdate", async function (doc) {
-  if (!doc || doc.isActive) return;
-
-  const BrandModel = this.model.db.model("Brand");
-
-  const brands = await BrandModel.find({
-    categoryIds: doc._id,
-    isActive: true,
-  });
-
-  for (const brand of brands) {
-    await BrandModel.findByIdAndUpdate(
-      brand._id,
-      { isActive: false },
-      { returnDocument: "after" },
-    );
-  }
-});

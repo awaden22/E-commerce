@@ -1,34 +1,51 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req, Get, Patch, Param } from '@nestjs/common';
 import { CartService } from './cart.service';
-import { CreateCartDto } from './dto/create-cart.dto';
-import { UpdateCartDto } from './dto/update-cart.dto';
+import { AddToCartDto } from './dto/create-cart.dto';
+// import { UpdateCartDto } from './dto/update-cart.dto';
+import { AuthGuard } from 'src/common/guards/authentication.guard';
+import type { IRequestAuth } from 'src/common/interface/request.interface';
 
+
+
+
+
+
+@UseGuards(AuthGuard)
 @Controller('cart')
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
-  @Post()
-  create(@Body() createCartDto: CreateCartDto) {
-    return this.cartService.create(createCartDto);
-  }
+  
+ @Post("add")
+async create(
+  @Body() createCartDto: AddToCartDto,
+   @Req() req: IRequestAuth
+) {
+  console.log(createCartDto);
+  return this.cartService.addToCart(createCartDto, req.user._id.toString());
+}
 
   @Get()
-  findAll() {
-    return this.cartService.findAll();
+  getCart(
+     @Req() req: IRequestAuth
+  ) {
+    return this.cartService.getCart(req.user.id);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.cartService.findOne(+id);
-  }
+  // @Get(':id')
+  // findOne(@Param('id') id: string) {
+  //   return this.cartService.findOne(+id);
+  // }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
-    return this.cartService.update(+id, updateCartDto);
-  }
+  // @Patch(':id')
+  // update(@Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
+  //   return this.cartService.update(+id, updateCartDto);
+  // }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.cartService.remove(+id);
+  @Patch('item/:productId')
+  removeCart(
+     @Req() req: IRequestAuth,
+    @Param('productId') productId: string) {
+    return this.cartService.removeCart(req.user.id,productId);
   }
 }

@@ -16,7 +16,13 @@ import { SubCategoryModule } from './module/sub-category/sub-category.module';
 import { BrandModule } from './module/brand/brand.module';
 import { CategoryModule } from './module/category/category.module';
 import { ProductModule } from './module/product/product.module';
-import { CartModule } from './cart/cart.module';
+import { CartModule } from './module/cart/cart.module';
+import { ReviewModule } from './module/review/review.module';
+import { CouponModule } from './module/coupon/coupon.module';
+
+
+
+
 
 
 
@@ -47,7 +53,8 @@ import { CartModule } from './cart/cart.module';
   }),
   inject: [ConfigService],
 }),
-sharedModule,AuthModule, OrderModule, UserModule, CategoryModule, SubCategoryModule, BrandModule, ProductModule, CartModule
+sharedModule,AuthModule, OrderModule,CartModule, UserModule, CategoryModule, SubCategoryModule, BrandModule, ProductModule, CartModule, ReviewModule, CouponModule,
+OrderModule
 ],
 exports:[],
   controllers: [AppController],
